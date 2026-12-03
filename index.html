@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>netmode 离线紧急恢复手册</title>
+<style>
+:root{
+  --bg:#0d1117; --card:#161b22; --line:#30363d; --txt:#e6edf3; --dim:#8b949e;
+  --green:#3fb950; --yellow:#d29922; --red:#f85149; --blue:#58a6ff; --mono:#7ee787;
+}
+*{box-sizing:border-box;-webkit-text-size-adjust:100%}
+body{
+  margin:0; padding:16px 14px 60px; background:var(--bg); color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px; line-height:1.75; max-width:720px; margin-left:auto; margin-right:auto;
+}
+h1{font-size:21px; margin:0 0 4px; letter-spacing:.5px}
+.sub{color:var(--dim); font-size:13px; margin-bottom:18px}
+h2{font-size:17px; margin:26px 0 8px; padding-left:9px; border-left:3px solid var(--blue); line-height:1.4}
+h3{font-size:15px; margin:16px 0 6px; color:#c9d1d9}
+p{margin:8px 0}
+code{
+  background:#1f2630; color:var(--mono); padding:1px 5px; border-radius:4px;
+  font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:13px; word-break:break-all;
+}
+pre{
+  background:#0b0f14; border:1px solid var(--line); border-radius:8px;
+  padding:11px 12px; overflow-x:auto; margin:9px 0;
+}
+pre code{background:none; padding:0; color:var(--mono); font-size:13px; line-height:1.6}
+.card{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:12px 0}
+.warn{border-left:3px solid var(--red)}
+.tip{border-left:3px solid var(--green)}
+.note{border-left:3px solid var(--yellow)}
+.warn .h{color:var(--red); font-weight:600; font-size:14px; margin-bottom:4px}
+.tip .h{color:var(--green); font-weight:600; font-size:14px; margin-bottom:4px}
+.note .h{color:var(--yellow); font-weight:600; font-size:14px; margin-bottom:4px}
+details{background:var(--card); border:1px solid var(--line); border-radius:10px; margin:10px 0; overflow:hidden}
+details>summary{
+  padding:12px 14px; cursor:pointer; font-weight:600; font-size:15px;
+  list-style:none; display:flex; justify-content:space-between; align-items:center;
+}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"＋"; color:var(--dim); font-weight:400; font-size:16px}
+details[open]>summary::after{content:"－"}
+details[open]>summary{border-bottom:1px solid var(--line)}
+.body{padding:12px 14px}
+.lv{display:inline-block; font-size:11px; padding:1px 7px; border-radius:20px; margin-right:6px; vertical-align:2px}
+.lv1{background:#1a3a24; color:var(--green)}
+.lv2{background:#3a3418; color:var(--yellow)}
+.lv3{background:#3d1d1d; color:var(--red)}
+table{width:100%; border-collapse:collapse; margin:10px 0; font-size:13.5px; display:block; overflow-x:auto}
+th,td{border:1px solid var(--line); padding:6px 8px; text-align:left; white-space:nowrap}
+th{background:#1c2128; color:var(--dim); font-weight:600}
+ul,ol{margin:8px 0; padding-left:22px}
+li{margin:5px 0}
+.big{font-size:17px; font-weight:600; color:var(--blue)}
+.k{color:var(--yellow); font-weight:600}
+.g{color:var(--green)}
+.r{color:var(--red)}
+hr{border:0; border-top:1px solid var(--line); margin:24px 0}
+.foot{margin-top:34px; color:var(--dim); font-size:12px; text-align:center; line-height:1.9}
+</style>
+</head>
+<body>
+
+<h1>netmode 离线紧急恢复手册</h1>
+<div class="sub">电脑没网时用手机看 · 风险从低到高 · 做到能上网就停</div>
+
+<div class="card warn">
+<div class="h">开始前先答一句</div>
+<p>你只要<span class="g">「能上网」</span>，还是要<span class="g">「越南出口」</span>？<br>
+<b>先要能上网。</b>出口的事等有网了再说。</p>
+</div>
+
+<h2>第 0 步 · 打开命令窗口</h2>
+<ol>
+<li>开始菜单搜 <code>powershell</code></li>
+<li>右键 → <b>以管理员身份运行</b></li>
+<li>窗口里 <b>右键粘贴</b>命令，回车</li>
+</ol>
+<div class="card note">
+<div class="h">一条一条来</div>
+<p>不要一次粘一大段。一次一行，把输出拍下来。</p>
+</div>
+
+<hr>
+
+<h2>第 1 节 · 只看不改（零风险）</h2>
+
+<details open>
+<summary><span><span class="lv lv1">安全</span>1.1 IP 层通不通</span></summary>
+<div class="body">
+<pre><code>ping -n 2 223.5.5.5</code></pre>
+<p>通 → 看 1.2　｜　不通 → 看 1.4</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv1">安全</span>1.2 域名能不能解析</span></summary>
+<div class="body">
+<pre><code>ping -n 2 www.baidu.com</code></pre>
+<ul>
+<li>能解析并回包 → 看 1.5</li>
+<li>`找不到主机` → <b>DNS 问题</b>，去第 3 节</li>
+<li>解析出 <code>198.18.x.x</code> → 记住，看 1.3</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv1">安全</span>1.3 有没有虚拟网卡在接管</span></summary>
+<div class="body">
+<pre><code>Get-NetAdapter | Format-Table Name,Status,InterfaceDescription -Auto</code></pre>
+<p>记下三件事：</p>
+<ul>
+<li>有没有 <code>Meta</code>（或 Clash / Mihomo / Tun 开头）的网卡</li>
+<li>它是 <code>Up</code> 还是 <code>Disabled</code></li>
+<li>以太网 / WLAN 是不是 <code>Up</code></li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv1">安全</span>1.4 默认路由</span></summary>
+<div class="body">
+<pre><code>Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Format-Table RouteMetric,InterfaceAlias</code></pre>
+<ul>
+<li>只有以太网/WLAN → 直连态，正常</li>
+<li>有 Meta 且度量更小 → TUN 在接管</li>
+<li><b>只有 Meta</b> → <span class="r">危险，去第 4 节 R1</span></li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv1">安全</span>1.5 真正的端到端测试</span></summary>
+<div class="body">
+<pre><code>curl.exe -s --max-time 10 https://ipinfo.io/ip</code></pre>
+<p>返回一个 IP → <span class="g">你有网了</span>，去第 6 节。<br>
+空 / 卡住 → 去第 2 节。</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv1">安全</span>1.6 网卡 DNS 是什么</span></summary>
+<div class="body">
+<pre><code>Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,Servers -Auto</code></pre>
+<p>物理网卡显示真实 DNS（如 <code>114.114.114.114</code>）→ 正常。<br>
+物理网卡显示 <code>198.18.0.2</code> → <span class="r">这就是全断的原因</span>，去第 4 节 R4。</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv1">安全</span>1.7 你是不是管理员</span></summary>
+<div class="body">
+<pre><code>([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrator')</code></pre>
+<p><code>False</code> → 后面很多操作做不了，先开管理员窗口。</p>
+</div>
+</details>
+
+<hr>
+
+<h2>第 2 节 · 只重启软件</h2>
+
+<details open>
+<summary><span><span class="lv lv1">低风险</span>2.1 完全退出 Clash Verge</span></summary>
+<div class="body">
+<p><b>不是</b>点窗口的 ×（那只是最小化）。</p>
+<p><b>托盘图标</b>右键 → <b>退出</b>，等 5 秒。</p>
+<pre><code>curl.exe -s --max-time 10 https://ipinfo.io/ip</code></pre>
+<p>有 IP → 能上网了（出口是本地，正常，因为你退出了代理）。<br>
+没 IP → 看 2.3。</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv1">低风险</span>2.3 重新打开 Clash Verge</span></summary>
+<div class="body">
+<p>双击图标 → 看左下角是否<b>运行中</b> → 再测一次 <code>curl</code>。</p>
+<ul>
+<li>有 IP 且是越南 → 好了</li>
+<li>有 IP 但是本地 → 代理没生效，去第 5 节</li>
+<li>没 IP → 第 3 节</li>
+</ul>
+</div>
+</details>
+
+<hr>
+
+<h2>第 3 节 · DNS 层</h2>
+
+<details>
+<summary><span><span class="lv lv1">低风险</span>3.1 清 DNS 缓存</span></summary>
+<div class="body">
+<pre><code>ipconfig /flushdns</code></pre>
+<p>再 <code>ping -n 2 www.baidu.com</code>。能解析 → 好了。</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv2">中低</span>3.3 DNS 恢复成自动（需管理员）</span></summary>
+<div class="body">
+<pre><code>Set-DnsClientServerAddress -InterfaceAlias '以太网' -ResetServerAddresses
+Set-DnsClientServerAddress -InterfaceAlias 'WLAN' -ResetServerAddresses</code></pre>
+<p>名字不对会报"找不到"，用 1.6 输出里的实际名字。</p>
+<p>还解析出 <code>198.18.x</code> → 去第 4 节 R5（要重启）。</p>
+</div>
+</details>
+
+<div class="card warn">
+<div class="h">绝对不要</div>
+<p>把网卡 DNS 设成 <code>198.18.0.2</code>。那是虚拟地址，会把"上不了网"变成"彻底上不了网，关掉软件也救不回来"。</p>
+</div>
+
+<hr>
+
+<h2>第 4 节 · 代理接管层（会短暂断网）</h2>
+
+<details>
+<summary><span><span class="lv lv2">中</span>R1 流量被吞（路由指向 Meta，内核没跑）</span></summary>
+<div class="body">
+<p>认出来：1.4 里只有 <code>Meta</code>，或 <code>Meta=Up</code> 但 Clash 显示未运行。</p>
+<p><b>A</b>（先试）：打开 Clash Verge，确认运行中。</p>
+<p><b>B</b>（管理员）：</p>
+<pre><code>Disable-NetAdapter -Name 'Meta' -Confirm:$false</code></pre>
+<p>然后 <code>curl</code> 测一次。</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv2">中</span>R2 网卡被禁用（最常见）</span></summary>
+<div class="body">
+<p>认出来：1.3 里 <code>Meta</code> 是 <code>Disabled</code>。</p>
+<pre><code>Enable-NetAdapter -Name 'Meta' -Confirm:$false</code></pre>
+<p>成功 = 无输出，网卡变 <code>Up</code>。<br>
+报<b>拒绝访问</b> → 窗口不是管理员。<br>
+报<b>找不到对象</b> → 名字不对，用 1.3 看到的名字。</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv2">中</span>R3 服务没起来</span></summary>
+<div class="body">
+<pre><code>Start-Service clash_verge_service
+Set-Service clash_verge_service -StartupType Automatic
+Get-Service clash_verge_service | Format-List Status,StartType</code></pre>
+<p>必须看到 <code>Running</code> + <code>Automatic</code>，然后回界面重开 TUN。</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv2">中</span>R4 从"DNS 指着死地址"救回来</span></summary>
+<div class="body">
+<p>认出来：物理网卡 DNS = <code>198.18.0.2</code>，且内核没跑。</p>
+<p>先试 3.3。无效 → <b>重启电脑</b>。<br>重启是最可靠的：DHCP 会把 DNS 冲回真实地址。</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv2">中</span>R5 Fake-IP 残留</span></summary>
+<div class="body">
+<p>认出来：路由无 Meta、网卡无 Meta，但解析仍 <code>198.18.x</code>。</p>
+<ol>
+<li>托盘退出 Clash Verge，等 5 秒</li>
+<li><code>ipconfig /flushdns</code></li>
+<li>还不行 → <b>重启电脑</b></li>
+</ol>
+<div class="note">
+<div class="h">如果反复出现</div>
+<p>历史上怀疑 <code>Cisco csc_vpnagent</code> 服务在 TUN 拆除瞬间握着 DNS/路由。临时停它（管理员）：<br>
+<code>Stop-Service csc_vpnagent</code><br>
+会影响公司 VPN，只在确认没在用的时候做。</p>
+</div>
+</div>
+</details>
+
+<hr>
+
+<h2>第 5 节 · 切回可用模式</h2>
+
+<details>
+<summary><span><span class="lv lv2">中</span>5.1 切到日常直连</span></summary>
+<div class="body">
+<pre><code>pwsh -NoProfile -File C:\Users\peter\netmode\mode.ps1 daily</code></pre>
+<p>最后一行输出 <code>NETMODE_RESULT {...}</code>。<br>
+<code>"verdict":"verified"</code> = 成功。<br>
+<code>"needsAdmin":true</code> = 用管理员窗口重跑。</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv2">中</span>5.2 切到越南模式（必须管理员）</span></summary>
+<div class="body">
+<pre><code>pwsh -NoProfile -File C:\Users\peter\netmode\mode.ps1 vps</code></pre>
+<p>成功后 <code>curl.exe -s https://ipinfo.io/json</code> 里 <code>"country":"VN"</code>。</p>
+<div class="note">
+<div class="h">为什么必须管理员</div>
+<p>普通权限下内核配置照样能改（接口返回成功），但"启用一张被禁用的网卡"是系统设备操作，做不到 —— 这就是"假成功"。</p>
+</div>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv2">中</span>5.3 权限不够的入口</span></summary>
+<div class="body">
+<pre><code>C:\Users\peter\netmode\netfix.cmd</code></pre>
+<p>双击运行，会自己弹 UAC，<b>弹窗点"是"</b>。</p>
+</div>
+</details>
+
+<details>
+<summary><span><span class="lv lv2">中</span>5.4 一键紧急恢复</span></summary>
+<div class="body">
+<pre><code>C:\Users\peter\netmode\rescue.cmd</code></pre>
+<p>只想看不想改：</p>
+<pre><code>pwsh -NoProfile -File C:\Users\peter\netmode\rescue.ps1 -CheckOnly</code></pre>
+<div class="note">
+<div class="h">副作用</div>
+<p>会禁用 <code>Meta</code> 网卡 → 之后回越南必须按 R2 重新启用，而且<b>要管理员</b>。</p>
+</div>
+</div>
+</details>
+
+<hr>
+
+<h2>第 6 节 · 确认真的好了</h2>
+<div class="card tip">
+<div class="h">三条都过才算好</div>
+<p>1. <code>curl.exe -s --max-time 10 https://ipinfo.io/ip</code> 返回 IP<br>
+2. IP 是你要的（越南 / 本地）<br>
+3. <b>浏览器实际打开一个网站</b>，能加载</p>
+<p>前两条过、第三条不过 → 问题在浏览器，别再改系统网络。</p>
+</div>
+
+<hr>
+
+<h2>第 8 节 · 不要做的五件事</h2>
+<table>
+<tr><th>❌ 不要</th><th>为什么</th></tr>
+<tr><td>网卡 DNS 改 198.18.0.2</td><td>全断，关软件也救不回来</td></tr>
+<tr><td>一次启用所有虚拟网卡</td><td>多出好几条默认路由，更乱</td></tr>
+<tr><td>netsh winsock reset</td><td>清掉所有程序网络设置，要重启</td></tr>
+<tr><td>TUN 开着时清它的 DNS</td><td>198.18.0.2 是它工作的一部分</td></tr>
+<tr><td>没定位就重启</td><td>现场全没了；只有"DNS 指死地址"才必须重启</td></tr>
+</table>
+
+<hr>
+
+<h2>一页流程</h2>
+<pre><code>没网
+ │
+ ├─ ping 223.5.5.5 不通？
+ │   ├─ 网线/WiFi 连了吗
+ │   ├─ 网关通但外网不通 → 校园网认证
+ │   └─ 都不通 → 重启
+ │
+ ├─ IP 通、域名不通？
+ │   ├─ ipconfig /flushdns
+ │   ├─ 网卡 DNS 是 198.18.x → ResetServerAddresses
+ │   └─ 还不行 → 重启
+ │
+ ├─ 域名通、网页打不开？
+ │   ├─ 完全退出 Clash 再测
+ │   ├─ Meta Disabled → Enable-NetAdapter
+ │   ├─ 服务 Stopped → Start-Service
+ │   └─ 路由只有 Meta → 起内核或禁用网卡
+ │
+ └─ 能上网但出口不对？
+     ├─ 要直连：mode.ps1 daily
+     └─ 要越南：mode.ps1 vps（管理员）</code></pre>
+
+<div class="foot">
+netmode V3.2 · 2026-12-03<br>
+配套完整版：<code>00_手机AI救援总知识库.md</code> · <code>06_完全离线紧急恢复手册.md</code>
+</div>
+
+</body>
+</html>
